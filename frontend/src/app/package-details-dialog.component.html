@@ -1,0 +1,90 @@
+<div class="pd-backdrop" (click)="cancel()" role="presentation"></div>
+
+<form class="pd-dialog" role="dialog" aria-modal="true" aria-labelledby="pd-title" (ngSubmit)="submit()" novalidate>
+  <header class="pd-header">
+    <span class="pd-badge" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></span>
+    <div class="pd-header-text">
+      <h2 class="pd-title" id="pd-title">Package details</h2>
+      <p class="pd-sub">These go into the <code>//NOTES</code> header of the package for reference.</p>
+    </div>
+    <button type="button" class="pd-close" (click)="cancel()" aria-label="Close">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <div class="pd-body">
+    <div class="pd-field">
+      <label for="pd-client">Client name <span class="pd-req" aria-hidden="true">*</span></label>
+      <input
+        #firstField
+        id="pd-client"
+        name="clientName"
+        type="text"
+        maxlength="120"
+        autocomplete="off"
+        placeholder="e.g. Elm Grove Property Management LLC"
+        [(ngModel)]="clientName"
+        [class.invalid]="clientError"
+      />
+      @if (clientError) {
+        <span class="pd-error">Client name is required.</span>
+      }
+    </div>
+
+    <div class="pd-field">
+      <label for="pd-case">Case ID <span class="pd-req" aria-hidden="true">*</span></label>
+      <input
+        id="pd-case"
+        name="caseId"
+        type="text"
+        maxlength="60"
+        autocomplete="off"
+        placeholder="e.g. 19357419"
+        [(ngModel)]="caseId"
+        [class.invalid]="caseError"
+      />
+      @if (caseError) {
+        <span class="pd-error">Case ID is required.</span>
+      }
+    </div>
+
+    <div class="pd-field">
+      <label for="pd-by">Created by <span class="pd-req" aria-hidden="true">*</span></label>
+      <input
+        id="pd-by"
+        name="createdBy"
+        type="text"
+        maxlength="80"
+        autocomplete="off"
+        placeholder="Your name"
+        [(ngModel)]="createdBy"
+        [class.invalid]="createdByError"
+      />
+      @if (createdByError) {
+        <span class="pd-error">Created by is required.</span>
+      }
+    </div>
+
+    <div class="pd-field">
+      <label for="pd-date">Creation date <span class="pd-req" aria-hidden="true">*</span></label>
+      <input id="pd-date" name="creationDate" type="date" [(ngModel)]="creationDate" [class.invalid]="dateError" />
+      @if (dateError) {
+        <span class="pd-error">Creation date is required.</span>
+      }
+    </div>
+  </div>
+
+  <footer class="pd-footer">
+    <div class="pd-output">
+      <span class="pd-output-label">Output file</span>
+      <span class="pd-output-name">{{ outputFile }}</span>
+    </div>
+    <div class="pd-actions">
+      <button type="button" class="btn btn-light" (click)="cancel()">Cancel</button>
+      <button type="submit" class="btn btn-primary">
+        <i class="fa-solid fa-fw fa-file-export" aria-hidden="true"></i>
+        Generate Package
+      </button>
+    </div>
+  </footer>
+</form>

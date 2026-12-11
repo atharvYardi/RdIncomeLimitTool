@@ -1,0 +1,191 @@
+<div class="hc-backdrop" (click)="close()" role="presentation"></div>
+
+<div class="hc-dialog" role="dialog" aria-modal="true" aria-labelledby="hc-title">
+  <!-- Title bar -->
+  <div class="hc-title-bar">
+    <h2 class="hc-title" id="hc-title">{{ appTitle }} Help</h2>
+    <div class="hc-title-actions">
+      <button type="button" class="hc-icon-btn" (click)="openInNewWindow()" title="Open in new window" aria-label="Open in new window">
+        <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="hc-icon-btn" (click)="close()" title="Close" aria-label="Close">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs + search -->
+  <div class="hc-toolbar">
+    <div class="hc-tabs" role="tablist">
+      <button type="button" role="tab" class="hc-tab" [class.active]="tab === 'help'" [attr.aria-selected]="tab === 'help'" (click)="showTab('help')">
+        <i class="fa-solid fa-book" aria-hidden="true"></i>
+        <span>Help</span>
+      </button>
+      <button type="button" role="tab" class="hc-tab" [class.active]="tab === 'release'" [attr.aria-selected]="tab === 'release'" (click)="showTab('release')">
+        <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+        <span>Release Updates</span>
+      </button>
+    </div>
+    <div class="hc-search">
+      <input type="search" placeholder="Search" [(ngModel)]="query" (ngModelChange)="tab = 'help'" aria-label="Search help" />
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    </div>
+  </div>
+
+  <div class="hc-body">
+    @if (tab === 'help') {
+      <!-- Left navigation -->
+      <nav class="hc-nav" [class.collapsed]="navCollapsed" aria-label="Help topics">
+        <div class="hc-nav-top">
+          @if (!navCollapsed) {
+            <button type="button" class="hc-nav-home" [class.active]="activeId === 'home' && !searching" (click)="select('home')">
+              <i class="fa-solid fa-house" aria-hidden="true"></i> Home
+            </button>
+          }
+          <button
+            type="button"
+            class="hc-nav-toggle"
+            (click)="toggleNav()"
+            [attr.aria-label]="navCollapsed ? 'Expand navigation' : 'Collapse navigation'"
+            [title]="navCollapsed ? 'Expand' : 'Collapse'"
+          >
+            <i class="fa-solid" [class.fa-chevron-left]="!navCollapsed" [class.fa-chevron-right]="navCollapsed" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        @if (!navCollapsed) {
+          @for (g of groups; track g.id) {
+            <button type="button" class="hc-nav-group" [class.open]="isExpanded(g.id)" (click)="toggleGroup(g.id)" [attr.aria-expanded]="isExpanded(g.id)">
+              <i class="fa-solid" [class.fa-chevron-down]="isExpanded(g.id)" [class.fa-chevron-right]="!isExpanded(g.id)" aria-hidden="true"></i>
+              <span>{{ g.title }}</span>
+            </button>
+            @if (isExpanded(g.id)) {
+              @for (a of articlesIn(g.id); track a.id) {
+                <button type="button" class="hc-nav-item" [class.active]="activeId === a.id && !searching" (click)="select(a.id)">
+                  {{ a.title }}
+                </button>
+              }
+            }
+          }
+        }
+      </nav>
+
+      <!-- Content -->
+      <section class="hc-content">
+        <div class="hc-content-tools">
+          @if (copied) {
+            <span class="hc-copied">Copied</span>
+          }
+          <button type="button" class="hc-tool-btn" (click)="share()" title="Copy to clipboard" aria-label="Copy to clipboard">
+            <i class="fa-solid fa-share-from-square" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="hc-tool-btn" (click)="print()" title="Print" aria-label="Print">
+            <i class="fa-solid fa-print" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        @if (searching) {
+          <h1 class="hc-heading">Search results for “{{ query.trim() }}”</h1>
+          @if (results.length === 0) {
+            <p class="hc-muted">No articles match your search.</p>
+          } @else {
+            <ul class="hc-article-list">
+              @for (a of results; track a.id) {
+                <li>
+                  <button type="button" class="hc-article-link" (click)="select(a.id)">
+                    <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                    <span>
+                      <span class="hc-article-title">{{ a.title }}</span>
+                      <em class="hc-article-group">{{ groupTitle(a.group) }}</em>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        } @else if (current) {
+          @let art = current!;
+          <h1 class="hc-heading">{{ art.title }}</h1>
+          <p class="hc-crumb">{{ groupTitle(art.group) }}</p>
+          @for (b of art.blocks; track $index) {
+            @switch (b.t) {
+              @case ('p') {
+                <p class="hc-p">{{ $any(b).text }}</p>
+              }
+              @case ('h') {
+                <h3 class="hc-sub">{{ $any(b).text }}</h3>
+              }
+              @case ('tip') {
+                <p class="hc-tip"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ $any(b).text }}</p>
+              }
+              @case ('ol') {
+                <ol class="hc-list">
+                  @for (it of $any(b).items; track $index) {
+                    <li>{{ it }}</li>
+                  }
+                </ol>
+              }
+              @case ('ul') {
+                <ul class="hc-list">
+                  @for (it of $any(b).items; track $index) {
+                    <li>{{ it }}</li>
+                  }
+                </ul>
+              }
+              @case ('table') {
+                <table class="hc-table">
+                  <thead>
+                    <tr>
+                      @for (h of $any(b).head; track $index) {
+                        <th>{{ h }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (r of $any(b).rows; track $index) {
+                      <tr>
+                        @for (c of r; track $index) {
+                          <td>{{ c }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            }
+          }
+        } @else {
+          <h1 class="hc-heading"><i class="fa-solid fa-house" aria-hidden="true"></i> Related Articles</h1>
+          <p class="hc-lead">How can we help you?</p>
+          <ul class="hc-article-list">
+            @for (a of homeArticles; track a.id) {
+              <li>
+                <button type="button" class="hc-article-link" (click)="select(a.id)">
+                  <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                  <span>
+                    <span class="hc-article-title">{{ a.title }}</span>
+                    <em class="hc-article-group">{{ groupTitle(a.group) }}</em>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    } @else {
+      <section class="hc-content hc-release">
+        <h1 class="hc-heading"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Release Updates</h1>
+        @for (r of releaseNotes; track r.version + r.date) {
+          <div class="hc-release-item">
+            <div class="hc-release-head"><strong>{{ r.version }}</strong> <span>{{ r.date }}</span></div>
+            <ul class="hc-list">
+              @for (it of r.items; track $index) {
+                <li>{{ it }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+    }
+  </div>
+</div>

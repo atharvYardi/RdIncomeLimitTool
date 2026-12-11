@@ -1,0 +1,36 @@
+// =============================================================================
+// Bootstrap 5.3 variable overrides - Compliance Manager values only.
+// Compliance Manager is built on Bootstrap 5.3.3 (via the Yardi framework), so the
+// base look (btn, card, nav-tabs, alert, table, form-control...) comes from Bootstrap
+// and is re-coloured / re-sized with the CM tokens from compliance-manager-theme.scss.
+//
+// Every value here is one documented in COMPLIANCE_MANAGER_DESIGN_SYSTEM.md.
+// This file MUST be imported BEFORE bootstrap.
+// =============================================================================
+
+// Colours (variables.scss)
+$primary:   #0072ce;
+$success:   #1ead67;
+$warning:   #f3c239;
+$danger:    #c3392e;
+$info:      #00bdff;
+$secondary: #707070;     // from the CM source comment on .icon-gray
+$body-color: #212121;
+
+// Header gradient base blue. $header-bg is framework-provided in CM (not in the CM files);
+// #005db9 is the header blue the ETL Generation and Validation Tool uses for it.
+$header-bg: #005db9;
+
+// Typography (variables.scss). Font family is framework-provided in CM -> Bootstrap stack kept.
+$font-size-base:   0.88rem;
+$font-weight-base: 600;
+$font-weight-bold: 700;
+$btn-font-weight:  600;
+
+// Cards (variables.scss: $card-cap-bg) and CM radius token (0.25rem)
+$card-cap-bg:        #ffffff;
+$card-border-color:  rgba(0, 0, 0, 0.125);
+$border-radius:      0.25rem;
+
+// variables.scss: re-enables ml-n* / mr-n* utilities
+$enable-negative-margins: true;

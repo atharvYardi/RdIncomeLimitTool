@@ -1,0 +1,1328 @@
+// =============================================================================
+// Application shell styled with Compliance Manager tokens + Bootstrap classes.
+// Imported AFTER bootstrap and compliance-manager-theme.
+// Existing class names (.yardi-app, .status-text, .cell-input, ...) are kept as hooks
+// for the UI check scripts; Bootstrap / CM classes are added alongside in the templates.
+// =============================================================================
+
+// Light-theme fallbacks for every --cm-* variable (cm-light-theme-vars mixin from the theme)
+:root {
+  @include cm-light-theme-vars;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+// --- Header (.bg-header = gradient-x-three-colors($header-bg, $header-bg-center #00bcfe, 65%, $header-bg))
+// Same rules as the ETL Generation and Validation Tool header (shell.component.scss).
+.bg-header {
+  background-color: $header-bg;
+  background-image: linear-gradient(to right, $header-bg, $header-bg-center 65%, $header-bg);
+  color: #fff;
+}
+
+.yardi-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #fff;
+}
+
+.cm-top-nav {
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  position: sticky;
+  top: 0;
+  z-index: $cm-z-sticky-header;
+}
+
+.cm-top-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.5rem;
+  min-height: $cm-layout-sticky-top; // 65px
+}
+
+// The brand side gives way first (it shrinks and clips its text); the tools on the right keep their size.
+.cm-brand-block {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// Only the "V" mark of the Yardi Voyager logo; the wordmark is replaced by the title.
+.cm-v-mark {
+  display: block;
+  height: 34px;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+// The title carries the look of the Yardi Voyager wordmark: large, light, clean sans-serif.
+.cm-brand {
+  font-family: 'Segoe UI Light', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 300;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.cm-top-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 0 0 auto;
+}
+
+.cm-version {
+  font-size: $cm-fs-text-sm;
+  font-weight: $cm-fw-bold;
+  color: #fff;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+// btn btn-link btn-lg text-white (CM header icon buttons)
+.cm-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: $cm-radius-circle;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.6);
+  }
+}
+
+// Help button: solid white "?" disc, like the ETL tool header
+.cm-icon-btn .cm-help-icon {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.cm-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: $cm-radius-circle;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  font-size: $cm-fs-text-sm;
+  font-weight: $cm-fw-bold;
+}
+
+// Breadcrumb strip under the header: small text, links in the brand blue, the open page in dark text
+.cm-crumbs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.45rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid $cm-border-card;
+  font-size: $cm-fs-text-sm;
+  line-height: 1.3;
+}
+
+.cm-crumb-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: $primary;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem $cm-dark-tint-primary-20;
+    border-radius: 2px;
+  }
+}
+
+.cm-crumb-sep {
+  color: $secondary;
+}
+
+.cm-crumb-current {
+  color: $body-color;
+}
+
+// Laptop widths: the header drops its least useful items step by step so nothing overlaps.
+@media (max-width: 1280px) {
+  .cm-version {
+    display: none;
+  }
+
+  .cm-top-nav-inner {
+    padding: 0 1rem;
+  }
+}
+
+@media (max-width: 1000px) {
+  .cm-brand {
+    font-size: 1.25rem;
+  }
+}
+
+// --- Tabs (ngbNav .nav-tabs)
+.tab-nav {
+  flex-shrink: 0;
+  padding: 0.5rem 1.25rem 0;
+  background: #fff;
+  border-bottom: 1px solid $cm-border-card;
+
+  .nav-tabs {
+    border-bottom: 0;
+  }
+
+  .nav-link {
+    font-weight: $cm-fw-semibold;
+    color: $primary;
+    margin-bottom: 0;
+
+    &:hover:not(.active) {
+      border-color: $cm-border-e9ecef $cm-border-e9ecef transparent;
+    }
+
+    &.active {
+      color: $cm-text-87;
+      font-weight: $cm-fw-bold;
+      border-color: $cm-border-card $cm-border-card #fff;
+      border-top: 2px solid $primary;
+    }
+  }
+}
+
+// --- Workspace
+.app-workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workflow-sidebar {
+  width: clamp(250px, 24vw, 320px);
+  flex-shrink: 0;
+  padding: 0.75rem;
+  background: #fff;
+  border-right: 1px solid $cm-border-card;
+  overflow-y: auto;
+}
+
+.instruction-panel {
+  box-shadow: $cm-shadow-card;
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.sidebar-heading {
+  margin: 0;
+  font-size: $cm-fs-card-title-tile;
+  font-weight: $cm-fw-bold;
+  line-height: $cm-lh-1-4;
+  color: $cm-text-87;
+
+  i {
+    color: $primary;
+  }
+}
+
+.sidebar-intro {
+  margin: 0 0 0.75rem;
+  font-size: $cm-fs-text-sm;
+  color: $cm-text-60;
+}
+
+// Stepper
+.stepper {
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+
+.stepper-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.375rem;
+  border-radius: $cm-radius-card;
+  font-size: $cm-fs-text-sm;
+  line-height: $cm-lh-1-4;
+  color: $cm-text-dark;
+
+  strong {
+    font-weight: $cm-fw-bold;
+  }
+
+  &.step-card {
+    position: relative;
+    background: $cm-bg-selected; // .selected-background
+    border: 1px solid $cm-border-card;
+    padding: 0.5rem 0.5rem 0.5rem 0.375rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 3px;
+      height: 100%;
+      background: $yardi-elevate-blue; // .card-info-border.blue
+      border-radius: $cm-radius-card 0 0 $cm-radius-card;
+    }
+
+    .step-num {
+      background: $primary;
+      color: #fff;
+      border-color: $primary;
+    }
+  }
+}
+
+.stepper-rail {
+  position: relative;
+  flex-shrink: 0;
+  width: 26px;
+  display: flex;
+  justify-content: center;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 28px;
+    bottom: -10px;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: $cm-border-ddd;
+  }
+}
+
+.stepper-item:last-of-type .stepper-rail::after {
+  display: none;
+}
+
+.step-num {
+  position: relative;
+  z-index: $cm-z-base;
+  width: 24px;
+  height: 24px;
+  border-radius: $cm-radius-circle;
+  border: 2px solid $primary;
+  background: #fff;
+  color: $primary;
+  font-size: $cm-fs-text-sm;
+  font-weight: $cm-fw-bold;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper-content {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.step-chevron {
+  flex-shrink: 0;
+  color: $primary;
+  margin-top: 4px;
+}
+
+.stepper-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  font-size: $cm-fs-text-sm;
+  font-weight: $cm-fw-bold;
+  text-transform: uppercase;
+  color: $cm-text-60;
+
+  i {
+    color: $primary;
+  }
+}
+
+.sidebar-tip {
+  margin-top: 0.5rem;
+  font-size: $cm-fs-text-sm;
+  line-height: $cm-lh-1-4;
+
+  .alert-icon {
+    color: $primary;
+    margin-top: 2px;
+  }
+}
+
+// --- Main
+.app-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1.25rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.page-work {
+  flex: 1 0 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.inline-alert,
+.success-banner {
+  flex-shrink: 0;
+  margin-bottom: 0.5rem;
+}
+
+.alert {
+  font-size: $cm-fs-text-sm;
+  padding: 0.5rem 0.75rem;
+}
+
+.alert-line {
+  margin: 0 0 0.25rem;
+  white-space: pre-wrap;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.progress-alert {
+  gap: 0.75rem;
+}
+
+.progress-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.progress-line {
+  font-weight: $cm-fw-semibold;
+}
+
+.progress {
+  height: 6px;
+  margin-top: 0.375rem;
+}
+
+// --- KPI tiles (.cm-tile + .card-info-border)
+.kpi-grid {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  &.kpi-grid-three,
+  &.kpi-grid-compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: row; // Bootstrap .card is a column flexbox
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 0.75rem 1.1rem;
+  box-shadow: $cm-shadow-card;
+
+  &.card-info-border::before {
+    left: 0;
+    top: 0;
+    border-radius: $cm-radius-card 0 0 $cm-radius-card;
+  }
+}
+
+.kpi-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: $cm-radius-circle;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.kpi-total .kpi-icon {
+  background: $cm-dark-tint-primary-10;
+  color: $primary;
+}
+
+.kpi-mapped .kpi-icon {
+  background: rgba($success, 0.12);
+  color: $success;
+}
+
+.kpi-export .kpi-icon {
+  background: rgba($cm-blue-rf, 0.12);
+  color: $cm-blue-rf;
+}
+
+.kpi-value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: $cm-fw-bold;
+  line-height: $cm-lh-1;
+  color: $cm-text-87;
+}
+
+.kpi-label {
+  display: block;
+  margin-top: 0.125rem;
+  font-weight: $cm-fw-bold;
+  color: $cm-text-87;
+}
+
+.kpi-sub {
+  display: block;
+  font-size: $cm-fs-text-sm;
+  color: $cm-text-60;
+}
+
+// --- Action buttons row
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  margin-bottom: 0.75rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-file {
+  position: relative;
+  overflow: hidden;
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &.is-disabled {
+    opacity: 0.65;
+    pointer-events: none;
+  }
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+// --- CM button look: solid blue primary, flat light-gray secondary, bold label, no outlines
+.btn {
+  padding: 0.4rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: none;
+
+  &.btn-sm {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.82rem;
+  }
+}
+
+.btn-primary {
+  background-color: #0072ce;
+  border-color: #0072ce;
+  color: #fff;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #005db9;
+    border-color: #005db9;
+    color: #fff;
+  }
+}
+
+.btn-light,
+.btn-outline-primary,
+.btn-outline-danger {
+  background-color: #f0f0f0;
+  border-color: #f0f0f0;
+  color: #212121;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    background-color: #e3e3e3;
+    border-color: #e3e3e3;
+    color: #212121;
+  }
+
+  &:disabled,
+  &.disabled {
+    background-color: #f0f0f0;
+    border-color: #f0f0f0;
+    color: #212121;
+    opacity: 0.55;
+  }
+}
+
+.btn-outline-danger {
+  color: #c3392e;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    color: #c3392e;
+  }
+}
+
+.btn i {
+  font-size: 0.85em;
+}
+
+// --- Section card
+.section-card {
+  flex: 1 1 0;
+  min-height: 500px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: $cm-shadow-card;
+}
+
+.section-band {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: $card-cap-bg;
+  border-bottom: 1px solid $cm-border-card;
+}
+
+.section-band-left {
+  flex: 1;
+  min-width: 220px;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.section-icon {
+  color: $primary;
+}
+
+.section-title {
+  font-size: $cm-fs-card-title-tile;
+  font-weight: $cm-fw-bold;
+  color: $cm-text-87;
+}
+
+.section-subtitle {
+  margin: 0.125rem 0 0;
+  font-size: $cm-fs-text-sm;
+  color: $cm-text-60;
+}
+
+.search-pill {
+  width: 240px;
+  max-width: 100%;
+}
+
+.table-filters {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid $cm-border-card;
+  background: #fff;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+
+  .filter-label {
+    font-size: $cm-fs-text-sm;
+    color: $cm-text-60;
+  }
+}
+
+.link-clear {
+  margin-left: auto;
+  align-self: center;
+}
+
+.rent-band-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.rent-stats {
+  font-size: $cm-fs-text-sm;
+  color: $primary;
+}
+
+.home-code-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.home-code-select {
+  min-width: 168px;
+}
+
+.section-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.table-card-body.has-table {
+  display: flex;
+  flex-direction: column;
+}
+
+// --- Data tables (CM .report-table values: th/td 4px 10px, thead 2px #ddd, rows 1px #ddd, even #f8f8f8)
+.building-table-stack,
+.table-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.building-table-scroll,
+.table-panel {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+.yardi-table {
+  @include cm-report-table;
+  width: 100%;
+  margin-bottom: 0;
+  font-size: $cm-fs-text-sm;
+
+  thead {
+    // The mixin makes <thead> sticky at the CM page-header offset (130px); here the sticky
+    // header lives on the <th> cells inside the table's own scroll container instead.
+    position: static;
+    top: auto;
+  }
+
+  thead th {
+    z-index: 2;
+    background-color: $cm-bg-f8f8f8;
+    border-bottom: 2px solid $cm-border-ddd;
+    font-weight: $cm-fw-bold;
+    color: $cm-text-87;
+    white-space: nowrap;
+    vertical-align: middle;
+    text-align: left;
+    position: sticky;
+    top: 0;
+  }
+
+  tbody tr:nth-child(even) {
+    background-color: var(--cm-report-table-row-even-bg, #{$cm-bg-f8f8f8});
+  }
+
+  tbody tr:nth-child(odd) {
+    background-color: var(--cm-report-table-row-odd-bg, #fff);
+  }
+
+  tbody tr:hover {
+    background-color: $cm-bg-row-highlight;
+  }
+
+  &.editable-table {
+    table-layout: fixed;
+    min-width: 1520px;
+
+    col.col-address { width: 220px; }
+    col.col-city { width: 140px; }
+    col.col-state { width: 110px; }
+    col.col-zip { width: 96px; }
+    col.col-county { width: 160px; }
+    col.col-county_town { width: 150px; }
+    col.col-hud_area { width: 300px; }
+    col.col-voyager_hud { width: 220px; }
+    col.col-home_code { width: 150px; }
+    col.col-rd_code { width: 150px; }
+
+    thead th {
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    tbody td {
+      padding: 2px 4px;
+      vertical-align: middle;
+    }
+
+    .sort-hint {
+      margin-left: 0.25rem;
+      font-size: 0.75rem;
+      color: $cm-gray-no;
+
+      &.active {
+        color: $primary;
+      }
+    }
+
+    .cell-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      text-overflow: ellipsis;
+      padding: 0.2rem 0.5rem;
+      font-size: $cm-fs-text-sm;
+      font-weight: $cm-fw-medium;
+      color: $cm-text-dark;
+      background: #fff;
+      border: 1px solid $cm-border-dcdcdc;
+      border-radius: $cm-radius-2;
+
+      &:focus {
+        outline: none;
+        border-color: $primary;
+        box-shadow: 0 0 0 0.15rem $cm-dark-tint-primary-20;
+      }
+
+      &:disabled {
+        background: $cm-bg-f8f9fa;
+        color: $cm-text-60;
+      }
+
+      &.cell-dup {
+        background: rgba($warning, 0.25);
+      }
+
+      &.cell-failed {
+        background: rgba($danger, 0.08);
+        border-color: $danger;
+      }
+    }
+
+    tbody tr.row-failed .cell-input {
+      background: rgba($danger, 0.08);
+      border-color: $danger;
+    }
+
+    tbody tr.row-warn .cell-input {
+      background: rgba($warning, 0.25);
+    }
+  }
+}
+
+.rent-data-table {
+  tbody td {
+    vertical-align: top;
+  }
+
+  .cell-readonly {
+    padding: 4px 10px;
+    max-width: 220px;
+  }
+
+  .col-text {
+    min-width: 140px;
+    max-width: 260px;
+    white-space: normal;
+    line-height: $cm-lh-1-4;
+  }
+
+  .col-num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead th.col-num {
+    text-align: right;
+  }
+}
+
+// Empty states
+.editable-table-empty,
+.empty-state {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: $cm-text-60;
+
+  .empty-icon {
+    display: block;
+    font-size: 2.5rem;
+    color: $cm-gray-no;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-title {
+    margin: 0;
+    font-size: $cm-fs-card-title-tile;
+    font-weight: $cm-fw-bold;
+    color: $cm-text-87;
+  }
+
+  .empty-hint {
+    margin: 0.5rem auto 0;
+    max-width: 480px;
+    font-size: $cm-fs-text-sm;
+  }
+}
+
+// Table footer (.card-footer-no-flex from the theme provides padding / bg / top border)
+.table-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: $cm-fs-text-sm;
+  color: $cm-text-60;
+}
+
+.table-pager-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+.pager-info {
+  white-space: nowrap;
+  color: $cm-text-87;
+}
+
+// --- Footer status bar (.status-widget surface from the theme)
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 36px;
+  padding: 0.25rem 1.25rem;
+  margin-bottom: 0;
+  flex-shrink: 0;
+  border-top: 1px solid var(--cm-status-widget-border-color, #{$cm-border-card});
+}
+
+.status-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: $cm-radius-circle;
+  flex-shrink: 0;
+
+  &.tone-ready { background: $success; }
+  &.tone-busy { background: $primary; }
+  &.tone-error { background: $danger; }
+}
+
+.status-text {
+  font-size: $cm-fs-text-sm;
+  color: $cm-text-60;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-offline {
+  font-size: $cm-fs-text-sm;
+  color: $danger;
+}
+
+.status-credit {
+  font-size: $cm-fs-text-sm;
+  color: $cm-text-copyright;
+  flex-shrink: 0;
+}
+
+// --- Responsive (breakpoints that exist in CM: 1366 / 991 / 768)
+@include cm-max-width($cm-bp-max-1366) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include cm-max-width($cm-bp-max-991) {
+  .app-workspace {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .workflow-sidebar {
+    width: 100%;
+    max-height: 220px;
+    border-right: none;
+    border-bottom: 1px solid $cm-border-card;
+  }
+
+  .app-main {
+    overflow: visible;
+    min-height: 400px;
+  }
+
+  .kpi-grid,
+  .kpi-grid.kpi-grid-three,
+  .kpi-grid.kpi-grid-compact {
+    grid-template-columns: 1fr;
+  }
+}
+
+@include cm-max-width($cm-bp-max-768) {
+  .hero-row {
+    flex-wrap: wrap;
+  }
+
+  .section-band {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-pill {
+    width: 100%;
+  }
+}
+
+// --- Instructions tab (was the left sidebar)
+.instruction-panel.instruction-page {
+  width: 100%;
+
+  .card-body {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .sidebar-intro {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  // Steps as a 3-column card grid so the full width is used
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.875rem;
+    margin-bottom: 1rem;
+  }
+
+  .stepper-divider {
+    grid-column: 1 / -1;
+    margin: 0.25rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid $cm-border-ddd;
+    font-size: 0.8rem;
+  }
+
+  .stepper-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0.875rem 1rem;
+    min-height: 118px;
+    border: 1px solid $cm-border-card;
+    border-radius: $cm-radius-card;
+    background: #fff;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    box-shadow: $cm-shadow-card;
+
+    &.step-card {
+      background: $cm-bg-selected;
+      padding: 0.875rem 1rem;
+    }
+
+    .step-chevron {
+      display: none;
+    }
+  }
+
+  .stepper-rail {
+    width: auto;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  .stepper-content {
+    padding-top: 0;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+  }
+
+  .sidebar-tip {
+    margin-top: 0;
+    font-size: 0.9rem;
+  }
+}
+
+@include cm-max-width($cm-bp-max-991) {
+  .instruction-panel.instruction-page .stepper {
+    grid-template-columns: 1fr;
+  }
+}
+
+// --- Building / County table: soft blue header band + spaced, rounded input rows
+table.yardi-table.editable-table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  padding: 0 0.75rem;
+  background: #fff;
+
+  thead th {
+    padding: 0.55rem 0.75rem;
+    background-color: #e6f3fb;
+    border: 0;
+    color: #005db9;
+    font-size: $cm-fs-text-sm;
+    font-weight: $cm-fw-bold;
+
+    &:first-child {
+      border-radius: 8px 0 0 8px;
+    }
+
+    &:last-child {
+      border-radius: 0 8px 8px 0;
+    }
+
+    .sort-hint {
+      color: rgba(#005db9, 0.45);
+
+      &.active {
+        color: #005db9;
+      }
+    }
+  }
+
+  tbody tr,
+  tbody tr:nth-child(even),
+  tbody tr:nth-child(odd),
+  tbody tr:hover {
+    background-color: #fff;
+  }
+
+  tbody td {
+    padding: 0 4px;
+    border: 0;
+  }
+
+  .cell-input {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid #e3e3e3;
+    border-radius: 8px;
+  }
+}
+
+.search-pill.input-group {
+  .input-group-text,
+  .form-control {
+    background: #fff;
+    border-color: #dcdcdc;
+  }
+
+  .input-group-text {
+    border-radius: 999px 0 0 999px;
+    color: #707070;
+  }
+
+  .form-control {
+    border-radius: 0 999px 999px 0;
+  }
+}
+
+// State / HOME Code filters live inside the section header band
+.section-band .table-filters {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0 1rem 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  // label sits before its dropdown, on the same line as the search box
+  .filter-field {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .filter-label {
+    font-weight: $cm-fw-bold;
+  }
+}
+
+.section-band {
+  align-items: center;
+}
+
+// --- Income limits / rent table: same soft-blue header band as the building table
+table.yardi-table.rent-data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+
+  thead th {
+    padding: 0.6rem 0.75rem;
+    background-color: #e6f3fb;
+    border: 0;
+    color: #005db9;
+    font-weight: $cm-fw-bold;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  tbody td {
+    padding: 0.45rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid #eef0f2;
+    vertical-align: middle;
+    white-space: nowrap;
+    color: $cm-text-dark;
+  }
+
+  tbody tr:nth-child(even) td {
+    background-color: #fafbfc;
+  }
+
+  tbody tr:nth-child(odd) td {
+    background-color: #fff;
+  }
+
+  tbody tr:hover td {
+    background-color: #f3f8fe;
+  }
+
+  // numbers: right-aligned, fixed comfortable width
+  th.col-num,
+  td.col-num {
+    min-width: 96px;
+    text-align: right;
+  }
+
+  // thin divider where a new group (Low / FMR / High) begins
+  th.grp-start,
+  td.grp-start {
+    border-left: 1px solid #cfe3f3;
+  }
+}
+
+// No padding on the scroll container: rows would show through the gap above the sticky header.
+.table-panel.rent-table-panel {
+  padding: 0;
+  overflow: auto;
+}
+
+table.yardi-table.rent-data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  box-shadow: 0 1px 0 #cfe3f3;
+}

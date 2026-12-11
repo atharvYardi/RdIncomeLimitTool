@@ -1,0 +1,377 @@
+<div class="yardi-app">
+  <header class="cm-top-nav bg-header">
+    <div class="cm-top-nav-inner">
+      <div class="cm-brand-block">
+        <img class="cm-v-mark" src="assets/yardi-v-mark.svg" width="40" height="36" alt="Yardi Voyager" />
+        <span class="cm-brand">{{ title }}</span>
+      </div>
+      <div class="cm-top-tools">
+        <span class="cm-version">VERSION | 09-Dec-2026</span>
+        <button type="button" class="cm-icon-btn hero-help" (click)="openHelp()" title="Help" aria-label="Help">
+          <i class="fa-solid fa-circle-question cm-help-icon" aria-hidden="true"></i>
+        </button>
+        <span class="cm-avatar" title="User">AB</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="cm-crumbs" aria-label="Breadcrumb">
+    <button type="button" class="cm-crumb-link" (click)="setTab(0)">Home</button>
+    <span class="cm-crumb-sep" aria-hidden="true">/</span>
+    <button type="button" class="cm-crumb-link" (click)="setTab(0)">RD Income Limit</button>
+    <span class="cm-crumb-sep" aria-hidden="true">/</span>
+    <span class="cm-crumb-current" aria-current="page">{{ tabIndex === 0 ? tabBuilding : tabIncome }}</span>
+  </nav>
+
+  <nav class="tab-nav" aria-label="Pages">
+    <ul class="nav nav-tabs">
+      <li class="nav-item">
+        <button type="button" class="nav-link tab-link" [class.active]="tabIndex === 0" (click)="setTab(0)">
+          {{ tabBuilding }}
+        </button>
+      </li>
+      <li class="nav-item">
+        <button type="button" class="nav-link tab-link" [class.active]="tabIndex === 1" (click)="setTab(1)">
+          {{ tabIncome }}
+        </button>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="app-workspace">
+    <main class="app-main">
+      @if (statusMessage) {
+        <div class="alert alert-info banner-loading inline-alert d-flex align-items-center gap-2" role="status" aria-live="polite">
+          <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+          {{ statusMessage }}
+        </div>
+      }
+      @if (warningMessages.length) {
+        <div class="alert alert-warning banner-warn inline-alert">
+          @for (m of warningMessages; track $index) {
+            <p class="alert-line">{{ m }}</p>
+          }
+        </div>
+      }
+      @if (errorMessage) {
+        <div class="alert alert-danger banner-error inline-alert"><p class="alert-line">{{ errorMessage }}</p></div>
+      }
+
+      @if (tabIndex === 0) {
+        <div class="page-work">
+          @if (successBanner) {
+            <div class="alert alert-success success-banner d-flex align-items-center gap-2" role="status">
+              <i class="fa-solid fa-fw fa-circle-check" aria-hidden="true"></i>
+              {{ successBanner }}
+            </div>
+          }
+
+          <div class="kpi-grid kpi-grid-three">
+            <div class="card cm-tile card-info-border blue kpi-card kpi-total">
+              <div class="kpi-icon" aria-hidden="true"><i class="fa-solid fa-building"></i></div>
+              <div class="kpi-text">
+                <span class="kpi-value">{{ buildingStats.total }}</span>
+                <span class="kpi-label">Total Buildings</span>
+                <span class="kpi-sub">Buildings loaded</span>
+              </div>
+            </div>
+            <div class="card cm-tile card-info-border green kpi-card kpi-mapped">
+              <div class="kpi-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="kpi-text">
+                <span class="kpi-value">{{ buildingStats.mapped }}</span>
+                <span class="kpi-label">Mapped</span>
+                <span class="kpi-sub">Successfully mapped</span>
+              </div>
+            </div>
+            <div class="card cm-tile card-info-border blue kpi-card kpi-export">
+              <div class="kpi-icon" aria-hidden="true"><i class="fa-solid fa-file-export"></i></div>
+              <div class="kpi-text">
+                <span class="kpi-value">{{ buildingStats.readyExport }}</span>
+                <span class="kpi-label">Ready to Export</span>
+                <span class="kpi-sub">Ready for SQL package</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-toolbar dashboard-toolbar action-buttons">
+            <label class="btn btn-primary btn-action btn-action-primary btn-file">
+              <i class="fa-solid fa-fw fa-list" aria-hidden="true"></i>
+              List Building Details
+              <input type="file" multiple accept=".xlsx,.xls,.zip" (change)="onFileSelected($event)" [disabled]="busy" />
+            </label>
+            <button type="button" class="btn btn-light btn-action btn-action-secondary" (click)="fetchCounty()" [disabled]="busy">
+              <i class="fa-solid fa-fw fa-location-dot" aria-hidden="true"></i>
+              Fetch County / HUD
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-action btn-action-filter" (click)="mapVoyager()" [disabled]="busy">
+              <i class="fa-solid fa-fw fa-filter" aria-hidden="true"></i>
+              Map Voyager (Filter)
+            </button>
+          </div>
+
+          <section class="card section-card dashboard-table-card">
+            <div class="section-band card-header">
+              <div class="section-band-left">
+                <div class="section-title-row">
+                  <i class="fa-solid fa-fw fa-table-list section-icon" aria-hidden="true"></i>
+                  <span class="section-title card-title mb-0">Building / County List</span>
+                </div>
+                <p class="section-subtitle">View and manage building and county information for mapping.</p>
+              </div>
+              @if (rows.length) {
+                <div class="table-filters table-filters-compact">
+                  <label class="filter-field">
+                    <span class="filter-label">State</span>
+                    <select class="form-select form-select-sm" [(ngModel)]="filterState" [disabled]="busy">
+                      <option value="">All</option>
+                      @for (s of stateFilterOptions; track s) {
+                        <option [value]="s">{{ s }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label class="filter-field">
+                    <span class="filter-label">RD Code</span>
+                    <select class="form-select form-select-sm" [(ngModel)]="filterHomeCode" [disabled]="busy">
+                      <option value="">All</option>
+                      <option value="__unique__">Unique</option>
+                      @for (c of homeCodeFilterOptions; track c) {
+                        <option [value]="c">{{ c }}</option>
+                      }
+                    </select>
+                  </label>                </div>
+              }
+              <div class="input-group input-group-sm search-pill">
+                <span class="input-group-text"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+                <input type="search" class="form-control" placeholder="Search..." [(ngModel)]="searchText" [disabled]="busy" />
+              </div>
+            </div>
+
+            <div class="section-body table-card-body" [class.has-table]="filteredRows.length > 0">
+              @if (filteredRows.length === 0) {
+                <div class="editable-table-empty">
+                  <i class="fa-solid fa-magnifying-glass empty-icon" aria-hidden="true"></i>
+                  <p class="empty-title">No Records Found</p>
+                  <p class="empty-hint">
+                    @if (rows.length === 0) {
+                      Use <strong>List Building Details</strong> to import compliance workbooks, then fetch county and map
+                      Voyager filters.
+                    } @else {
+                      No rows match your filters. Click <strong>Clear</strong> to reset.
+                    }
+                  </p>
+                </div>
+              } @else {
+                <div class="building-table-stack">
+                  <div class="building-table-scroll">
+                    <table class="table yardi-table editable-table report-table">
+                      <thead>
+                        <tr class="header-band">
+                          @for (col of gridColumns; track col) {
+                            <th (click)="onSort(col)" scope="col">
+                              <span class="th-label">{{ columnLabels[col] }}</span>
+                              <i
+                                class="fa-solid sort-hint"
+                                [class.active]="sortCol === col"
+                                [class.fa-sort]="sortCol !== col"
+                                [class.fa-sort-down]="sortCol === col && sortReverse"
+                                [class.fa-sort-up]="sortCol === col && !sortReverse"
+                                aria-hidden="true"
+                              ></i>
+                            </th>
+                          }
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of filteredRows; track row; let i = $index) {
+                          <tr [class.row-alt]="i % 2 === 1" [class.row-warn]="isDuplicateRow(row)">
+                            @for (col of gridColumns; track col) {
+                              <td>
+                                <input
+                                  type="text"
+                                  class="cell-input"
+                                  [class.cell-dup]="isDuplicateRow(row)"
+                                  [value]="cellValue(row, col)"
+                                  (input)="setCell(row, col, $any($event.target).value)"
+                                  (blur)="onCellBlur()"
+                                  [disabled]="busy"
+                                />
+                              </td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="table-footer card-footer-no-flex">
+                  <span class="table-range">
+                    Showing 1–{{ filteredRows.length }} of {{ rows.length }} buildings
+                  </span>
+                  <span class="pager-info" aria-hidden="true">Page 1</span>
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+      }
+
+      @if (tabIndex === 1) {
+        <div class="page-work">
+          @if (successBanner) {
+            <div class="alert alert-success success-banner d-flex align-items-center gap-2" role="status">
+              <i class="fa-solid fa-fw fa-circle-check" aria-hidden="true"></i>
+              {{ successBanner }}
+            </div>
+          }
+
+          <div class="kpi-grid kpi-grid-compact">
+            <div class="card cm-tile card-info-border blue kpi-card kpi-total">
+              <div class="kpi-icon" aria-hidden="true"><i class="fa-solid fa-table-cells"></i></div>
+              <div class="kpi-text">
+                <span class="kpi-value">{{ homeCodes.length }}</span>
+                <span class="kpi-label">RD Codes</span>
+                <span class="kpi-sub">After populate</span>
+              </div>
+            </div>
+            <div class="card cm-tile card-info-border green kpi-card kpi-mapped">
+              <div class="kpi-icon" aria-hidden="true"><i class="fa-solid fa-table-list"></i></div>
+              <div class="kpi-text">
+                <span class="kpi-value">{{ rentRows.length }}</span>
+                <span class="kpi-label">Rent Rows</span>
+                <span class="kpi-sub">Current RD code view</span>
+              </div>
+            </div>
+            <div class="card cm-tile card-info-border blue kpi-card kpi-export">
+              <div class="kpi-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="kpi-text">
+                <span class="kpi-value">{{ buildingStats.mapped }}</span>
+                <span class="kpi-label">Mapped Buildings</span>
+                <span class="kpi-sub">Eligible for package</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-toolbar dashboard-toolbar action-buttons">
+            <button type="button" class="btn btn-primary btn-action btn-action-primary" (click)="populateRent()" [disabled]="busy">
+              <i class="fa-solid fa-fw fa-table-cells" aria-hidden="true"></i>
+              Populate Template
+            </button>
+            <button type="button" class="btn btn-light btn-action btn-action-secondary" (click)="generatePackage()" [disabled]="busy">
+              <i class="fa-solid fa-fw fa-file-export" aria-hidden="true"></i>
+              Generate Package
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-action btn-action-filter" (click)="clearAll()" [disabled]="busy">
+              <i class="fa-solid fa-fw fa-xmark" aria-hidden="true"></i>
+              Clear List
+            </button>
+          </div>
+
+          <section class="card section-card">
+            <div class="section-band card-header">
+              <div class="section-band-left">
+                <div class="section-title-row">
+                  <i class="fa-solid fa-fw fa-table-list section-icon" aria-hidden="true"></i>
+                  <span class="section-title card-title mb-0">{{ rentSheetTitle }}</span>
+                </div>
+                <p class="section-subtitle">{{ rentSheetSubtitle }}</p>
+              </div>
+              <div class="rent-band-meta">
+                <span class="rent-stats">{{ homeCodes.length }} RD code(s) · {{ rentRows.length }} row(s)</span>
+                <label class="home-code-field">
+                  <span class="home-code-label">RD Code</span>
+                  <select
+                    class="form-select form-select-sm home-code-select"
+                    [(ngModel)]="selectedCode"
+                    (ngModelChange)="onCodeChange()"
+                    [disabled]="busy || !homeCodes.length"
+                  >
+                    @for (c of homeCodes; track c) {
+                      <option [value]="c">{{ c }}</option>
+                    }
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="section-body">
+              <div class="table-panel rent-table-panel">
+                @if (rentColumns.length) {
+                  <table class="table yardi-table rent-data-table report-table">
+                    <thead>
+                      <tr class="header-band">
+                        @for (col of rentColumns; track col) {
+                          <th
+                            scope="col"
+                            [class.col-num]="isNumericRentColumn(col)"
+                            [class.grp-start]="isRentGroupStart(col)"
+                            [attr.title]="col"
+                          >
+                            {{ rentColumnLabel(col) }}
+                          </th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (r of rentRows; track $index; let i = $index) {
+                        <tr [class.row-alt]="i % 2 === 1">
+                          @for (col of rentColumns; track col) {
+                            <td
+                              class="cell-readonly"
+                              [class.grp-start]="isRentGroupStart(col)"
+                              [class.col-num]="isNumericRentColumn(col)"
+                              [class.col-text]="isWideRentColumn(col)"
+                            >
+                              {{ formatRentCell(r[col]) }}
+                            </td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                } @else {
+                  <div class="empty-state">
+                    <i class="fa-solid fa-table-list empty-icon" aria-hidden="true"></i>
+                    <p class="empty-title">No income limits loaded</p>
+                    <p class="empty-hint">
+                      Run <strong>Populate Template</strong> to load 2020–2026 limits, then pick a RD code to preview
+                      rows here.
+                    </p>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        </div>
+      }
+    </main>
+  </div>
+
+  <footer class="status-bar status-widget">
+    <div class="status-left">
+      <span
+        class="status-dot"
+        [class.tone-ready]="footerStatusTone === 'ready'"
+        [class.tone-busy]="footerStatusTone === 'busy'"
+        [class.tone-error]="footerStatusTone === 'error'"
+        aria-hidden="true"
+      ></span>
+      <span class="status-text">{{ footerStatus }}</span>
+      @if (!backendOk) {
+        <span class="status-offline"> · API offline</span>
+      }
+    </div>
+    <span class="status-credit">Created by Atharv Bandewar</span>
+  </footer>
+</div>
+
+@if (packageDialogOpen) {
+  <app-package-details-dialog
+    [outputFile]="packageFileName"
+    (submitted)="onPackageDetails($event)"
+    (cancelled)="packageDialogOpen = false"
+  />
+}
+
+@if (manualOpen) {
+  <app-help-manual [appTitle]="title" (closed)="manualOpen = false" />
+}

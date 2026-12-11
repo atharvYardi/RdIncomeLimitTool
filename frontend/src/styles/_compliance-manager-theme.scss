@@ -1,0 +1,908 @@
+// =============================================================================
+// compliance-manager-theme.scss
+// -----------------------------------------------------------------------------
+// Reverse-engineered from: elevate-compliancemanager-main/ysi.compliancemanager.content2/src
+//
+// RULES USED TO BUILD THIS FILE
+//   1. Every value below was found in the Compliance Manager (CM) source. Nothing was invented.
+//   2. Each token carries a "src:" note naming where it was found. "freq:" is the number of
+//      occurrences counted across the 605 .scss/.css files (where a count is relevant).
+//   3. Values that live in the external, NOT-INCLUDED packages
+//        - yardi-angular-framework-bootstrap   (base.scss, $dark-* variables, Bootstrap defaults)
+//        - ysi-angularcafe-components-tenant-content2
+//      are NOT reproduced. They appear as `null !default` placeholders and are marked
+//      "FRAMEWORK-PROVIDED". Where CM's own code carries a comment showing the framework value,
+//      that is recorded and labelled "(from source comment)".
+//   4. The codebase declares no @mixin of its own. The mixins here are named wrappers around
+//      repeated patterns that already exist in CM, so they can be reused. They add no new values.
+//
+// HOW TO USE
+//   @import 'compliance-manager-theme';
+//   .my-thing { box-shadow: $cm-shadow-card; }
+//   @include cm-light-theme-vars;           // inside :root or a scope (light fallbacks)
+//   @include cm-dark-theme-vars;            // inside .dark-theme (needs $dark-* from framework)
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. FRAMEWORK-PROVIDED PLACEHOLDERS (not in the codebase - supply from framework)
+// -----------------------------------------------------------------------------
+$dark-text-color:                null !default;  // used 51x in dark-mode.scss etc.
+$dark-text-muted:                null !default;  // 16x
+$dark-general-border-color:      null !default;  // 47x
+$dark-border-color:              null !default;  // 15x
+$dark-card-bg:                   null !default;  // 42x
+$dark-table-bg-color:            null !default;  // 15x
+$dark-table-bg-color-alt-row:    null !default;  // 8x
+$dark-table-hover-color:         null !default;  // 4x
+$dark-pagination-bg-color:       null !default;  // 7x
+$dark-link-color:                null !default;  // 7x
+$dark-page-header:               null !default;
+$dark-header-color:              null !default;
+$dark-bg-header:                 null !default;
+$dark-body-bg:                   null !default;
+$header-bg:                      null !default;  // used by .bg-header gradient
+$header-bg-type:                 null !default;
+$header-bg-center-type:          null !default;
+$highlight-bg-info:              null !default;  // used by .yc-checkbox-highlight
+
+// src: custom.scss comment on `.icon-gray { color: $secondary; /*#707070*/ }` -> (from source comment)
+$secondary:                      #707070 !default;
+
+
+// -----------------------------------------------------------------------------
+// 2. COLOR TOKENS
+// -----------------------------------------------------------------------------
+
+// 2.1 Declared SCSS variables (src: app/styles/variables.scss, dark-variables.scss)
+$body-color:          #212121 !default;   // src: variables.scss
+$text-color:          $body-color !default;
+$card-cap-bg:         #ffffff !default;
+$yardi-elevate-blue:  #0072ce !default;   // src: variables.scss
+$header-bg-center:    #00bcfe !default;   // src: variables.scss
+$primary:             #0072ce !default;   // src: variables.scss (also dark-variables.scss)
+$success:             #1ead67 !default;   // src: variables.scss
+$warning:             #f3c239 !default;   // src: variables.scss
+$danger:              #c3392e !default;   // src: variables.scss
+$info:                #00bdff !default;   // src: dark-variables.scss ONLY (not defined for the light theme)
+
+$kpi-yellow:          #f3c239 !default;
+$kpi-red:             #c3392e !default;
+$kpi-green:           #1ead67 !default;
+$kpi-light-red:       #d19894 !default;
+$kpi-light-green:     #94d1b4 !default;
+
+// 2.2 Angular Material M2 palettes (src: yardi-angular.scss)
+$cm-mat-primary-main:   #0078d2 !default;
+$cm-mat-primary-light:  #5da6ff !default;
+$cm-mat-primary-dark:   #004da0 !default;
+$cm-mat-alternate-main: #0072ce !default;   // used as Material "accent"
+$cm-mat-alternate-light:#5ca0ff !default;
+$cm-mat-alternate-dark: #00489c !default;
+$cm-mat-contrast:       #000000 !default;   // contrast for every primary/alternate shade
+// warn palette = mat.$m2-red-palette (Angular Material built-in; values not in repo)
+
+// 2.3 Brand blues seen as literals in component styles (freq = occurrences)
+$cm-blue-elevate:       #0072ce !default;   // freq 61 (+ $primary/$yardi-elevate-blue)
+$cm-blue-rf:            #2991cd !default;   // freq 10; .text-rf-blue, label.required, .customBluetext, .btn-primary-custom
+$cm-blue-primary-custom:#2892ce !default;   // .text-primary-custom
+$cm-blue-primary-custom-hover-bg:     #19587c !default;  // .btn-primary-custom:hover
+$cm-blue-primary-custom-hover-border: #12405a !default;
+$cm-blue-circle-icon-hover: #005da8 !default;            // .circle-icon-wrapper:hover
+$cm-blue-report-menu:   #0f73a7 !default;   // freq 25 (reporting menu screens)
+$cm-blue-dodger:        #1e90ff !default;   // freq 10
+$cm-blue-deep:          #094361 !default;   // freq 15
+$cm-blue-info-bright:   #00aeff !default;   // freq 18; .rentCafeApp
+$cm-blue-link-fallback: #0314ff !default;   // var(--cm-report-table-link-color, #0314ff)
+$cm-blue-focus-outline: #2aa1df !default;   // dark-mode .status-widget a:focus-visible
+
+// 2.4 Status / semantic literals
+$cm-green-yes:          #40c095 !default;   // freq 28; .fa-icon-color-yes
+$cm-green-ok:           #21b584 !default;   // freq 28; .expiringMonthOk
+$cm-green-tenant:       #46c198 !default;   // freq 14; .tenant
+$cm-green-card:         #5c9d34 !default;   // freq 16; .color-green / .card-info-border.green
+$cm-green-rf:           #1fc281 !default;   // .text-rf-green, nvd3 green title
+$cm-green-changed-accent:#2ea44f !default;  // --aff-changed-cell-accent (light)
+$cm-green-changed-bg:   #d6f7df !default;   // --aff-changed-cell-bg (light)
+$cm-green-dark-accent:  #53f283 !default;   // --aff-changed-cell-accent (dark)
+$cm-green-icon-yes:     rgb(117, 209, 183) !default; // .fa-icon-yes
+
+$cm-yellow-warning:     #ffbb00 !default;   // freq 25; .expiringMonthWarning
+$cm-orange-card:        #da5406 !default;   // .color-red / .card-info-border.red (orange-red)
+$cm-orange-chart:       rgb(240, 173, 78) !default; // .orange-title nvd3
+$cm-red-danger:         #ff3d00 !default;   // freq 25; .expiringMonthDanger
+$cm-red-not-started:    #e81b00 !default;   // .notStartedCertDanger
+$cm-red-rf:             #de3500 !default;   // .text-rf-red, nvd3 red title
+$cm-purple-paper-app:   #7713e9 !default;   // freq 18; .paperApp
+$cm-gray-no:            #cacaca !default;   // freq 29; .fa-icon-color-no
+
+// 2.5 Neutrals
+$cm-text-dark:          #212121 !default;
+$cm-text-secondary:     #495057 !default;   // freq 17
+$cm-text-muted-bs:      #6c757d !default;   // freq 12
+$cm-text-dashboard:     #5a5a5a !default;   // #dashboard
+$cm-text-87:            rgba(0, 0, 0, 0.87) !default;  // freq 15 (card titles)
+$cm-text-60:            rgba(0, 0, 0, 0.6) !default;   // text-muted override in .yc-date-sm-muted
+$cm-border-ddd:         #dddddd !default;   // freq 26 (+ #ddd 4)
+$cm-border-dcdcdc:      #dcdcdc !default;   // freq 12
+$cm-border-dee2e6:      #dee2e6 !default;   // freq 8
+$cm-border-e9ecef:      #e9ecef !default;   // freq 8
+$cm-border-e9e9e9:      #e9e9e9 !default;   // .b-a / .b-b; unit-history fallback
+$cm-border-d8d8d8:      #d8d8d8 !default;   // .line-break
+$cm-border-e8e8e8:      #e8e8e8 !default;   // .aimf-border-top
+$cm-border-card:        rgba(0, 0, 0, 0.125) !default; // freq 16 (card/footers/status widget)
+$cm-bg-white:           #ffffff !default;
+$cm-bg-f8f8f8:          #f8f8f8 !default;   // report-table even row
+$cm-bg-f8f9fa:          #f8f9fa !default;   // .badge-locked fallback
+$cm-bg-selected:        #e6f5fa !default;   // .selected-background
+$cm-bg-row-highlight:   #e0eef7 !default;   // property-row highlight (+ rgb(224,238,247))
+$cm-bg-unit-history-row:#a3d7f7 !default;
+$cm-bg-access-page:     #eaeaea !default;   // body.appaccess
+$cm-bg-access-header-border: #0c2346 !default; // #header border-bottom on access pages
+$cm-border-access-list: #dee5e7 !default;
+$cm-bg-access-list-hover:#3ca2bb !default;
+$cm-text-copyright:     #a0a0a0 !default;
+
+// 2.6 Alpha tints used for dark surfaces (src: dark-mode.scss, dashboard.component.scss)
+$cm-dark-tint-primary-05: rgba(0, 114, 206, 0.05) !default;
+$cm-dark-tint-primary-10: rgba(0, 114, 206, 0.1)  !default;
+$cm-dark-tint-primary-20: rgba(0, 114, 206, 0.2)  !default;
+$cm-dark-tint-primary-22: rgba(0, 114, 206, 0.22) !default;
+$cm-dark-tint-cyan-18:    rgba(0, 189, 255, 0.18) !default;
+$cm-dark-tint-cyan-28:    rgba(0, 189, 255, 0.28) !default;
+$cm-dark-tint-green-28:   rgba(21, 237, 75, 0.28) !default;
+$cm-dark-tint-green-22:   rgba(74, 222, 128, 0.22) !default;
+$cm-dark-on-87:           rgba(255, 255, 255, 0.87) !default;
+$cm-dark-on-60:           rgba(255, 255, 255, 0.6)  !default;
+$cm-dark-on-45:           rgba(255, 255, 255, 0.45) !default;
+$cm-dark-on-40:           rgba(255, 255, 255, 0.4)  !default;
+$cm-dark-on-38:           rgba(255, 255, 255, 0.38) !default;
+$cm-dark-on-24:           rgba(255, 255, 255, 0.24) !default;
+$cm-dark-on-12:           rgba(255, 255, 255, 0.12) !default;
+$cm-dark-on-08:           rgba(255, 255, 255, 0.08) !default;
+$cm-dark-surface-disabled:#2c2c2c !default;  // KPI item disabled
+$cm-dark-surface-selected:#202020 !default;  // .selected-background in dark
+$cm-dark-surface-row-selected: #0e293f !default; // tr.highlight-selected-row td
+$cm-dark-border-kpi:      #484848 !default;
+$cm-dark-scrollbar-thumb: #555555 !default;
+$cm-dark-scrollbar-track: #333333 !default;
+$cm-dark-status-border:   #343a40 !default;
+
+
+// -----------------------------------------------------------------------------
+// 3. TYPOGRAPHY TOKENS
+// -----------------------------------------------------------------------------
+// FONT FAMILY: NOT DEFINED in the CM codebase. The app inherits the framework / Bootstrap stack
+// (not in repo). The only CM-owned `font-family` declarations are:
+//   - `inherit` (shared-cert-rcah-documents.component.scss)
+//   - Verdana/Arial stacks embedded in two TS HTML-string templates (print/viewer content only)
+$cm-font-family-inherit:         inherit;
+$cm-font-family-embedded-print:  "Verdana, Arial, MS Sans Serif, Helvetica";  // aff-tracs-file-viewer-inbox.component.ts:114
+$cm-font-family-embedded-arial:  "Arial, sans-serif";                         // pha-cert-income-worksheet-add.component.ts:227
+
+$font-size-base:     0.88rem !default;     // src: variables.scss (media-query redefinition is block-scoped - see doc)
+$font-weight-base:   600 !default;         // src: variables.scss
+$font-weight-bold:   700 !default;         // src: variables.scss
+
+// Observed font-size values (freq in component SCSS)
+$cm-fs-95pct:        95%;                 // 55
+$cm-fs-85pct:        85%;                 // 46
+$cm-fs-75pct:        75%;                 // 17
+$cm-fs-115pct:       115%;                // 10
+$cm-fs-140pct:       140%;                // 13
+$cm-fs-170pct:       170%;                // 23 (tenant name in cert headers)
+$cm-fs-text-sm:      0.766128rem;         // `text-sm` value as used in .data-group .data-label and .yc-date-sm-muted
+$cm-fs-text-lg:      1.14rem;             // .text-lg (custom.scss)
+$cm-fs-card-title-tile: 1.09011628 * 0.85rem; // icon-tile card title  (= 0.926598838rem)
+$cm-fs-pageslide-card-title: 1.25rem;     // .pageslide .card-title
+$cm-fs-legend:       17px;                // fieldset.affFieldSet legend
+$cm-fs-table-sticky: 13px;                // table.table-sticky-header th
+$cm-fs-export-menu:  13px;                // .dropdown-export
+$cm-fs-export-header:15px;                // .dropdown-option-header
+$cm-fs-tooltip-table:13px;                // .nvtooltip td
+$cm-fs-selectable-caret: 3rem;            // icon-tile caret (freq 12)
+$cm-fs-bullet:       7px;                 // aff-cert-header .bullet-point (freq 11)
+$cm-fs-access-header:15px;                // #header @ >=768px
+
+$cm-fw-light:        300;
+$cm-fw-medium:       500;
+$cm-fw-semibold:     600;
+$cm-fw-bold:         700;
+$cm-fw-heavy:        800;                 // .dropdown-option-header
+
+$cm-lh-tile-title:   1.75;                // freq 14
+$cm-lh-1:            1;                   // .lh-1
+$cm-lh-data-value:   1.15rem;             // .data-group .data-value
+$cm-lh-1-4:          1.4;
+$cm-lh-1-25:         1.25;
+$cm-lh-1-2:          1.2;
+
+// Heading hierarchy: h1-h6 sizes are NOT defined in CM. HTML uses <h1>..<h6> (679/276/190/71/132/19 uses).
+// Only CM overrides: `.pageslide .card .card-header .card-title { font-size: 1.25rem !important }`
+// and `.text-lg`. `text-sm`, `text-md`, `text-xs` are used in HTML (3849/-/15 uses) but defined in the framework.
+
+
+// -----------------------------------------------------------------------------
+// 4. SPACING TOKENS (observed in CM-owned SCSS; Bootstrap spacing utilities come from framework)
+// -----------------------------------------------------------------------------
+$cm-space-2xs:   2px;
+$cm-space-xs:    4px;
+$cm-space-5:     5px;       // .p-xs
+$cm-space-sm:    8px;
+$cm-space-10:    10px;
+$cm-space-15:    15px;
+$cm-space-20:    20px;      // padding 20px (14x)
+$cm-space-rem-025: 0.25rem;
+$cm-space-rem-05:  0.5rem;
+$cm-space-rem-075: 0.75rem;
+$cm-space-rem-1:   1rem;
+$cm-space-rem-125: 1.25rem;
+$cm-space-tile-gutter: 9px;       // .tile-spacer
+$cm-space-casefile-data: 2.4rem;  // .casefile-data-spacing
+$cm-space-pt-6:  3.75rem;         // .pt-6 (phaBatch*/affprh)
+
+// Gap values seen: 0.25rem, 0.35rem, 0.5rem, 0.5rem 1rem, 0.75rem, 0.8rem, 1rem, 5px, 8px, 10px
+// HTML spacing utilities most used (counts): mb-0 2119, mb-3 1995, mr-2 1541, ml-2 826, pl-0 696, pr-0 659, mt-3 558, mt-2 413
+
+
+// -----------------------------------------------------------------------------
+// 5. SHAPE / ELEVATION / MOTION / LAYER TOKENS
+// -----------------------------------------------------------------------------
+// Border radius
+$cm-radius-2:       2px;
+$cm-radius-3:       3px;
+$cm-radius-4:       4px;
+$cm-radius-5:       5px;
+$cm-radius-6:       6px;
+$cm-radius-8:       8px;
+$cm-radius-card:    0.25rem;      // freq 14
+$cm-radius-rem-02:  0.2rem;
+$cm-radius-rem-05:  0.5rem;
+$cm-radius-pill-22: 22px;         // freq 13 (outstanding-charges chip)
+$cm-radius-circle:  50%;
+
+// Shadows
+$cm-shadow-card:        0 0.125rem 0.25rem rgb(0 0 0 / 8%);   // freq 12 + status widget
+$cm-shadow-card-075:    0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); // login card
+$cm-shadow-selected:    0 .5rem 0.5rem rgba(0, 0, 0, .3);     // freq 11 (selected tile)
+$cm-shadow-drawer:      0 0 1rem rgba(0, 0, 0, .24);          // freq 6 (right filter drawer)
+$cm-shadow-md:          0 0.5rem 1rem rgb(0 0 0 / 10%);       // .shadow-md
+$cm-shadow-sticky-th:   0 2px 2px -1px rgba(0, 0, 0, 0.4);    // table-sticky-header
+$cm-shadow-dark-card:   0 0.125rem 0.25rem rgba(0, 0, 0, 0.4);// --cm-status-widget-shadow (dark)
+$cm-shadow-dark-popup:  0 0 0.125rem rgba(255, 255, 255, 0.12), 0 0.25rem 1rem rgba(255, 255, 255, 0.24); // mobiscroll popup (dark)
+$cm-shadow-focus-reset: inset 0 0 0 0px #fff, 0 0 0 0px #0084f1;  // .search-icon-button focus reset
+
+// Transitions / animation
+$cm-transition-slide:   transform 250ms cubic-bezier(0, 0, 0.2, 1);
+$cm-transition-slide-long: transform 400ms cubic-bezier(0, 0, 0.2, 1) 0s;
+$cm-transition-fast:    transform 0.2s ease;
+$cm-transition-link:    text-decoration 0.2s;
+$cm-transition-margin:  margin 0.4s ease 0s;      // access #header
+$cm-transition-all:     all 0.3s ease;
+$cm-anim-spin:          1s linear infinite;       // `spin` keyframe (4+3 uses)
+$cm-anim-fa-spin:       1s infinite linear;       // `fa-spin` keyframe
+
+// Z-index (all observed; note the inconsistency documented in the design-system doc)
+$cm-z-below:            -1;
+$cm-z-base:             1;
+$cm-z-content-raised:   5;        // selectable tile click target
+$cm-z-tile-text:        10;       // freq 33
+$cm-z-tile-caret:       11;
+$cm-z-aff-cert-buttons: 500;      // .aff-cert-buttons
+$cm-z-sticky-header:    1000;     // header-status-widget, sticky report-table head
+$cm-z-drawer:           1001;     // right filter drawers
+$cm-z-floating-drawer:  1100;     // .floating-drawer
+$cm-z-confirm-backdrop: 1999;     // ngb-modal-backdrop.confirm-above-slide-bd (!important)
+$cm-z-confirm-window:   2000;     // ngb-modal-window.confirm-above-slide (!important)
+$cm-z-nvtooltip:        999999;   // .nvtooltip, aff-waitinglist-rcah
+$cm-z-page-loading:     1000;     // preload.css #page-loading
+
+
+// -----------------------------------------------------------------------------
+// 6. LAYOUT / BREAKPOINT TOKENS
+// -----------------------------------------------------------------------------
+// Bootstrap grid (container / row / col-*) is framework-provided; CM adds the following breakpoints.
+// Counts are number of @media rules in component SCSS.
+$cm-bp-print:        print;                       // 8
+$cm-bp-max-1700:     1700px;                      // 1
+$cm-bp-max-1366:     1366px;                      // 8   (@media screen and (max-width: 1366px))
+$cm-bp-min-1440:     1440px;                      // 1
+$cm-bp-max-1200:     1200px;                      // 1
+$cm-bp-min-992:      992px;                       // 3   (lg)
+$cm-bp-max-991:      991px;                       // 3
+$cm-bp-max-991-98:   991.98px;                    // 1
+$cm-bp-max-768:      768px;                       // 5
+$cm-bp-min-768:      768px;                       // 3
+$cm-bp-max-767:      767px;                       // 2
+$cm-bp-max-599:      599px;                       // 2
+$cm-bp-min-600:      600px;                       // 1
+$cm-bp-min-835:      835px;                       // 1 (access registration)
+$cm-bp-max-576:      576px;                       // 4
+$cm-bp-max-480:      480px;                       // 1
+$cm-bp-max-370:      370px;                       // 1
+$cm-bp-max-height-768: 768px;                     // variables.scss (height query)
+
+// Fixed layout values
+$cm-layout-sidenav-offset:  220px;     // aff-cert-family-info: width: calc(100% - 220px)
+$cm-layout-sticky-top:      65px;      // table.table-sticky-header th
+$cm-layout-report-sticky-top: 130px;   // .report-table thead
+$cm-layout-filter-drawer-w: 20vw;      // min-width 380px
+$cm-layout-filter-drawer-min: 380px;
+$cm-layout-filter-drawer-top: 190px;
+$cm-layout-floating-drawer-top: 100px;
+$cm-layout-fieldset-width:  96%;
+$cm-layout-login-min-width: 500px;     // #login-container:not(.registration) @ >=600px
+$cm-layout-registration-min-width: 430px;
+$cm-layout-login-input-height: 44px;
+$cm-layout-company-logo-max: 388px;
+$cm-layout-thumb-lg:        96px;
+$cm-layout-auto-grid-min:   13rem;     // --auto-grid-min-size
+
+// Modal sizes passed to NgbModal (counts in TS): md 107, lg 94, xl 47, sm 9
+
+
+// -----------------------------------------------------------------------------
+// 7. MIXINS (named wrappers for patterns that repeat in CM)
+// -----------------------------------------------------------------------------
+
+// Card-like surface used by status widget / report cards (see aff-cert-family-info)
+@mixin cm-status-widget-surface {
+  margin-bottom: 2px;
+  background-color: var(--cm-status-widget-bg, #{$cm-bg-white});
+  border-bottom: 1px solid var(--cm-status-widget-border-color, #{$cm-border-card});
+  box-shadow: var(--cm-status-widget-shadow, #{$cm-shadow-card});
+}
+
+// Report table (affprh / aff-rentchange-* / affpostagreementcharges)
+@mixin cm-report-table {
+  border-collapse: collapse;
+  min-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  color: var(--cm-report-table-color, inherit);
+
+  thead {
+    background-color: var(--cm-report-table-thead-bg, transparent);
+    border-bottom: 2px solid var(--cm-report-table-thead-border-color, #{$cm-border-ddd});
+    position: sticky;
+    top: $cm-layout-report-sticky-top;
+    z-index: $cm-z-sticky-header;
+
+    th {
+      color: var(--cm-report-table-th-color, inherit);
+    }
+  }
+
+  th,
+  td {
+    padding: 4px 4px;
+    padding-left: 10px;
+    padding-right: 10px;
+    color: var(--cm-report-table-color, inherit);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--cm-report-table-row-border-color, #{$cm-border-ddd});
+  }
+
+  .btn-link {
+    color: var(--cm-report-table-link-color, inherit);
+  }
+}
+
+// Fixed right-hand filter drawer
+@mixin cm-right-drawer {
+  box-shadow: $cm-shadow-drawer;
+  position: fixed !important;
+  width: $cm-layout-filter-drawer-w;
+  min-width: $cm-layout-filter-drawer-min;
+  top: $cm-layout-filter-drawer-top;
+  right: 0;
+  height: auto;
+  transition-property: right;
+  z-index: $cm-z-drawer;
+  overflow: hidden;
+}
+
+// Status-colour text helper: @include cm-text-color($cm-green-ok)
+@mixin cm-text-color($color) {
+  color: $color;
+}
+
+// Information-card accent bar (.card-info-border)
+@mixin cm-card-accent($color) {
+  &:before {
+    background-color: $color;
+  }
+}
+
+// Transparent full-size click target (icon-tile .is-selectable-click-target)
+@mixin cm-click-target($z: 5, $radius: $cm-radius-card) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  z-index: $z;
+  border-radius: $radius;
+  background: transparent;
+  border: none;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+// Responsive helpers using only breakpoints that exist in CM
+@mixin cm-max-width($bp) {
+  @media (max-width: $bp) { @content; }
+}
+@mixin cm-min-width($bp) {
+  @media (min-width: $bp) { @content; }
+}
+@mixin cm-print {
+  @media print { @content; }
+}
+
+// Light-mode fallback values for every --cm-* variable (exactly the fallbacks used in var(...) calls).
+// Where the codebase has two different fallbacks for the same variable, the first listed is used and the
+// alternative is noted - see "Consistency issues" in the design-system doc.
+@mixin cm-light-theme-vars {
+  --cm-status-widget-bg: #{$cm-bg-white};
+  --cm-status-widget-border-color: #{$cm-border-card};
+  --cm-status-widget-shadow: #{$cm-shadow-card};
+  --cm-card-footer-no-flex-bg: #{$cm-bg-white};
+  --cm-card-footer-no-flex-border-color: #{$cm-border-card};
+  --cm-action-bar-bg: #{$cm-bg-white};
+  --cm-action-bar-border-color: #{$cm-border-card};
+  --cm-form-filters-bg: #fff;
+  --cm-form-filters-border-color: #{$cm-border-card};
+  --cm-unit-history-border-color: #{$cm-border-e9e9e9};
+  --cm-unit-history-cell-bg: transparent;
+  --cm-unit-history-cell-color: inherit;
+  --cm-unit-history-header-bg: transparent;
+  --cm-unit-history-header-color: #{$cm-text-60};
+  --cm-unit-history-inactive-bg: #eeeeee;
+  --cm-rentchange-card-bg: #fff;
+  --cm-rentchange-property-header-bg: #ffffff;
+  --aff-property-row-bg: #{$cm-bg-row-highlight};
+  --aff-changed-cell-bg: #{$cm-green-changed-bg};
+  --aff-changed-cell-accent: #{$cm-green-changed-accent};
+  --aff-unit-history-row-bg: #{$cm-bg-unit-history-row};
+  --rc59-property-row-bg: #{$cm-bg-row-highlight};
+  --rc59-changed-cell-bg: #{$cm-green-changed-bg};
+  --rc59-changed-cell-accent: #{$cm-green-changed-accent};
+  --cm-aff-fieldset-bg: white;
+  --cm-aff-fieldset-border-color: #{$yardi-elevate-blue};
+  --cm-aff-fieldset-color: inherit;
+  --cm-aff-fieldset-legend-color: inherit;
+  --cm-badge-locked-bg: #{$cm-bg-f8f9fa};
+  --cm-badge-locked-color: inherit;
+  --cm-report-table-color: inherit;
+  --cm-report-table-thead-bg: transparent;            // alt fallback in code: #F8F8F8 (6 uses)
+  --cm-report-table-thead-border-color: #{$cm-border-ddd};
+  --cm-report-table-row-border-color: #{$cm-border-ddd};
+  --cm-report-table-th-color: inherit;
+  --cm-report-table-row-even-bg: #{$cm-bg-f8f8f8};
+  --cm-report-table-row-odd-bg: #ffffff;              // alt fallback in code: transparent (2 uses)
+  --cm-report-table-link-color: inherit;              // alt fallback in code: #0314ff (1 use)
+  --cm-report-table-property-row-bg: rgba(8, 255, 24, 0.842); // fallback AS WRITTEN in affpostagreementcharges (flagged)
+  --cm-prh-property-row-bg: rgb(224, 238, 247);
+  --cm-prh-new-cert-hint-bg: rgb(224, 238, 247);
+  --cm-prh-textarea-bg: white;
+  --cm-prh-textarea-color: inherit;
+  --cm-prh-pageslide-btn-light-color: inherit;
+  --cm-prh-pageslide-btn-light-bg: inherit;
+  --cm-prh-pageslide-btn-light-border-color: inherit;
+  --cm-prh-pageslide-btn-light-hover-bg: inherit;
+  // --cm-btn-default-* / --cm-btn-light-* have NO light-mode declaration; Bootstrap defaults apply.
+}
+
+// Dark-mode values (src: app/styles/dark-mode.scss). Entries that depend on framework $dark-* variables
+// are emitted only when those variables are supplied.
+@mixin cm-dark-theme-vars {
+  @if $dark-page-header { --cm-status-widget-bg: #{$dark-page-header}; }
+  @if $dark-general-border-color { --cm-status-widget-border-color: #{$dark-general-border-color}; }
+  --cm-status-widget-shadow: #{$cm-shadow-dark-card};
+
+  @if $dark-card-bg {
+    --cm-card-footer-no-flex-bg: #{$dark-card-bg};
+    --cm-action-bar-bg: #{$dark-card-bg};
+    --cm-form-filters-bg: #{$dark-card-bg};
+    --cm-unit-history-header-bg: #{$dark-card-bg};
+    --cm-rentchange-card-bg: #{$dark-card-bg};
+    --cm-rentchange-property-header-bg: #{$dark-card-bg};
+    --cm-aff-fieldset-bg: #{$dark-card-bg};
+    --cm-badge-locked-bg: #{$dark-card-bg};
+    --cm-report-table-thead-bg: #{$dark-card-bg};
+    --cm-prh-textarea-bg: #{$dark-card-bg};
+  }
+  @if $dark-general-border-color {
+    --cm-card-footer-no-flex-border-color: #{$dark-general-border-color};
+    --cm-action-bar-border-color: #{$dark-general-border-color};
+    --cm-form-filters-border-color: #{$dark-general-border-color};
+    --cm-report-table-thead-border-color: #{$dark-general-border-color};
+    --cm-btn-default-border-color: #{$dark-general-border-color};
+    --cm-btn-light-border-color: #{$dark-general-border-color};
+  }
+  @if $dark-border-color {
+    --cm-unit-history-border-color: #{$dark-border-color};
+    --cm-report-table-row-border-color: #{$dark-border-color};
+    --cm-prh-pageslide-btn-light-border-color: #{$dark-border-color};
+  }
+  @if $dark-table-bg-color {
+    --cm-unit-history-cell-bg: #{$dark-table-bg-color};
+    --cm-report-table-row-odd-bg: #{$dark-table-bg-color};
+  }
+  @if $dark-text-color {
+    --cm-unit-history-cell-color: #{$dark-text-color};
+    --cm-aff-fieldset-color: #{$dark-text-color};
+    --cm-aff-fieldset-legend-color: #{$dark-text-color};
+    --cm-badge-locked-color: #{$dark-text-color};
+    --cm-report-table-color: #{$dark-text-color};
+    --cm-prh-textarea-color: #{$dark-text-color};
+    --cm-prh-pageslide-btn-light-color: #{$dark-text-color};
+    --cm-btn-default-color: #{$dark-text-color};
+    --cm-btn-light-color: #{$dark-text-color};
+  }
+  @if $dark-text-muted {
+    --cm-unit-history-header-color: #{$dark-text-muted};
+    --cm-report-table-th-color: #{$dark-text-muted};
+  }
+  @if $dark-link-color {
+    --cm-aff-fieldset-border-color: #{$dark-link-color};
+    --cm-report-table-link-color: #{$dark-link-color};
+  }
+  @if $dark-table-bg-color-alt-row {
+    --cm-report-table-row-even-bg: #{$dark-table-bg-color-alt-row};
+    --cm-prh-pageslide-btn-light-bg: #{$dark-table-bg-color-alt-row};
+  }
+  @if $dark-pagination-bg-color {
+    --cm-prh-pageslide-btn-light-hover-bg: #{$dark-pagination-bg-color};
+    --cm-btn-default-bg: #{$dark-pagination-bg-color};
+    --cm-btn-light-bg: #{$dark-pagination-bg-color};
+  }
+  --cm-unit-history-inactive-bg: #{$cm-dark-on-08};
+  --aff-property-row-bg: #{$cm-dark-tint-cyan-18};
+  --aff-changed-cell-bg: #{$cm-dark-tint-green-28};
+  --aff-changed-cell-accent: #{$cm-green-dark-accent};
+  --aff-unit-history-row-bg: #{$cm-dark-tint-cyan-28};
+  --rc59-property-row-bg: #{$cm-dark-tint-cyan-18};
+  --rc59-changed-cell-bg: #{$cm-dark-tint-green-28};
+  --rc59-changed-cell-accent: #{$cm-green-dark-accent};
+  --cm-report-table-property-row-bg: #{$cm-dark-tint-green-22};
+  --cm-prh-property-row-bg: #{$cm-dark-tint-primary-22};
+  --cm-prh-new-cert-hint-bg: #{$cm-dark-tint-primary-22};
+  --cm-btn-default-hover-bg: #{$cm-dark-on-24};
+  --cm-btn-light-hover-bg: #{$cm-dark-on-24};
+}
+
+
+// -----------------------------------------------------------------------------
+// 8. UTILITY CLASSES (verbatim from app/styles/common.scss & custom.scss)
+// -----------------------------------------------------------------------------
+
+// 8.1 Text / colour
+.text-primary-custom { color: $cm-blue-primary-custom !important; }
+.text-rf-blue        { color: $cm-blue-rf !important; }
+.text-rf-green       { color: $cm-green-rf !important; }
+.text-rf-red         { color: $cm-red-rf !important; }
+.customBluetext      { color: $cm-blue-rf; }
+label.required       { color: $cm-blue-rf !important; }
+.text-u-c            { text-transform: uppercase; }
+b, strong            { font-weight: $cm-fw-bold; }
+.text-lg             { font-size: $cm-fs-text-lg !important; }
+.lh-1                { line-height: $cm-lh-1; }
+.subText             { font-size: $cm-fs-85pct; opacity: 0.8; }
+.residentName        { font-style: italic; font-size: $cm-fs-95pct; }
+.opacity             { opacity: 0.8; }
+.hyperlink           { cursor: pointer; color: blue; text-decoration: underline; }
+.cursor-pointer      { cursor: pointer; }
+.pos-abt             { position: absolute; }
+.img-full            { width: 100%; }
+.thumb-lg            { width: $cm-layout-thumb-lg; }
+.p-xs                { padding: $cm-space-5; }
+.b-a                 { border: 1px solid $cm-border-e9e9e9; }
+.b-b                 { border-bottom: 1px solid $cm-border-e9e9e9; }
+.line-break          { border-bottom: 1px solid $cm-border-d8d8d8; margin-top: 4px; }
+.aimf-border-top     { border-top: 1px solid $cm-border-e8e8e8 !important; }
+.shadow-md           { box-shadow: $cm-shadow-md !important; }
+.hideAutoComplete    { display: none; }
+.pt-6                { padding-top: $cm-space-pt-6 !important; }
+
+// 8.2 KPI colours (src: common.scss)
+.kpi-text-red             { color: $kpi-red; }
+.kpi-text-green           { color: $kpi-green; }
+.kpi-text-light-green     { color: $kpi-light-green; }
+.kpi-text-yellow          { color: $kpi-yellow; }
+.kpi-background-red       { background-color: $kpi-red; }
+.kpi-background-green     { background-color: $kpi-green; }
+.kpi-background-yellow    { background-color: $kpi-yellow; }
+
+// 8.3 Status / verification icon colours
+.fa-icon-no          { color: red; }
+.fa-icon-warn        { color: yellow; }
+.fa-icon-yes         { color: $cm-green-icon-yes; }
+.fa-icon-color-yes   { color: $cm-green-yes; }
+.fa-icon-color-no    { color: $cm-gray-no; }
+.icon-lightblue      { color: rgb(0, 189, 255, 1.0); }  // #00BDFF per source comment
+.icon-green          { color: $success; }                // source comment says #21B584; $success is #1ead67
+.icon-gray           { color: $secondary; }              // source comment: #707070
+.icon-red            { color: $danger; }                 // source comment says #DE2500; $danger is #c3392e
+.calculation-icon-help { color: $yardi-elevate-blue; cursor: pointer; }
+
+// 8.4 Dashboard expiry colours (src: dashboard.component.scss, phaBatch*.scss)
+.expiringMonthWarning  { color: $cm-yellow-warning; }
+.expiringMonthOk       { color: $cm-green-ok; }
+.expiringMonthDanger   { color: $cm-red-danger; }
+.notStartedCertDanger  { color: $cm-red-not-started; }
+.rentCafeApp           { color: $cm-blue-info-bright; }
+.paperApp              { color: $cm-purple-paper-app; }
+.tile-spacer           { padding-left: $cm-space-tile-gutter; padding-right: $cm-space-tile-gutter; }
+
+// 8.5 Cards / info bars
+.color-red   { border-top-color: $cm-orange-card;  border-bottom-color: $cm-orange-card; }
+.color-green { border-top-color: $cm-green-card;   border-bottom-color: $cm-green-card; }
+.color-blue  { border-top-color: $yardi-elevate-blue; border-bottom-color: $yardi-elevate-blue; }
+
+.card-info-border {
+  &.blue  { @include cm-card-accent($yardi-elevate-blue); }
+  &.green { @include cm-card-accent($cm-green-card); }
+  &.red   { @include cm-card-accent($cm-orange-card); }
+  &:before {
+    width: 3px;
+    height: 100%;
+    content: '';
+    display: block;
+    position: absolute;
+  }
+}
+
+.card-footer-no-flex {
+  padding: $cm-space-rem-075 $cm-space-rem-125;
+  background-color: var(--cm-card-footer-no-flex-bg, #{$cm-bg-white});
+  border-top: 1px solid var(--cm-card-footer-no-flex-border-color, #{$cm-border-card});
+
+  &:last-child {
+    border-radius: 0 0 calc(#{$cm-radius-card} - 1px) calc(#{$cm-radius-card} - 1px);
+  }
+}
+
+.badge-locked {
+  // Source expression is `calc(12.5 / 16)rem` (invalid CSS). Evaluated literally: 12.5 / 16 = 0.78125rem
+  font-size: 0.78125rem;
+  background-color: var(--cm-badge-locked-bg, #{$cm-bg-f8f9fa});
+  color: var(--cm-badge-locked-color, inherit);
+  padding: 4px 10px;
+}
+
+.selected-background {
+  background: $cm-bg-selected;
+  padding: 10px 100px 10px 10px;
+}
+.not-selected {
+  padding: 10px 100px 10px 10px;
+}
+
+fieldset.affFieldSet {
+  padding-left: $cm-space-rem-05;
+  padding-bottom: $cm-space-rem-05;
+  margin-top: $cm-space-rem-125;
+  margin-bottom: $cm-space-rem-125;
+  border: 1px solid var(--cm-aff-fieldset-border-color, #{$yardi-elevate-blue});
+  background-color: var(--cm-aff-fieldset-bg, white);
+  color: var(--cm-aff-fieldset-color, inherit);
+  margin-left: 1.9rem;
+  width: $cm-layout-fieldset-width;
+
+  legend {
+    font-size: $cm-fs-legend;
+    width: auto;
+    padding-bottom: 0;
+    color: var(--cm-aff-fieldset-legend-color, inherit);
+  }
+}
+
+.status-widget { @include cm-status-widget-surface; }
+
+.floating-drawer {
+  position: fixed;
+  right: 0;
+  top: $cm-layout-floating-drawer-top;
+  z-index: $cm-z-floating-drawer;
+
+  .drawer-toggle-button {
+    position: absolute;
+    left: -40px;
+    top: 20px;
+    z-index: $cm-z-floating-drawer;
+  }
+}
+
+.right-dynamic-filter-items { @include cm-right-drawer; }
+.report-table { @include cm-report-table; }
+.aff-cert-buttons { z-index: $cm-z-aff-cert-buttons; }
+
+// Data groups (custom.scss - marked "Temporary styling, to be moved to the framework")
+.data-group .data-label { margin-bottom: 0; font-size: $cm-fs-text-sm; }
+.data-group .data-value { line-height: $cm-lh-data-value; }
+
+.casefile-data-spacing { padding-left: $cm-space-casefile-data; }
+
+// Circle icon
+.circle-icon-wrapper {
+  position: relative;
+  top: 15px;
+
+  .circle-icon {
+    color: #0072ce;
+    svg { height: 40px; width: 40px; }
+  }
+  .icon-in-circle {
+    color: #fff;
+    top: 0;
+    position: absolute;
+    left: 11px;
+    height: 1em;
+    width: 1.25em;
+  }
+  &:hover .circle-icon { color: $cm-blue-circle-icon-hover; }
+}
+
+// Buttons
+.btn-primary-custom {
+  background-color: $cm-blue-rf;
+  border-color: $cm-blue-rf;
+  color: #fff;
+
+  &:hover,
+  &:hover:active {
+    background-color: $cm-blue-primary-custom-hover-bg;
+    border-color: $cm-blue-primary-custom-hover-border;
+  }
+}
+
+.search-icon-button {            // src: app.component.scss
+  padding: 0;
+  margin-left: -1.5rem;
+}
+button.search-icon-button:focus:not(:focus-visible),
+.btn.search-icon-button:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: $cm-shadow-focus-reset !important;
+}
+
+// Sticky header table
+table.table-sticky-header th {
+  background: white !important;
+  position: sticky;
+  top: $cm-layout-sticky-top;
+  box-shadow: $cm-shadow-sticky-th;
+  font-size: $cm-fs-table-sticky !important;
+}
+
+// Dropdown export (reports)
+.dropdown-export {
+  font-size: $cm-fs-export-menu;
+  .dropdown-option-header {
+    padding: 7px 15px;
+    font-size: $cm-fs-export-header;
+    font-weight: $cm-fw-heavy;
+  }
+}
+
+// Pageslide
+.pageslide .card .card-header .card-title { font-size: $cm-fs-pageslide-card-title !important; }
+
+// yardi-table tweaks
+yardi-table {
+  &.has-yc-radio .yardi-control-radio.custom-control.custom-radio { margin-top: 0; }
+  &.has-yc-checkbox .yardi-control-checkbox.custom-control.custom-checkbox { margin: 5px 0; }
+  &.table-header-actions-start .table-advanced .table-header { justify-content: normal; }
+  .table-advanced table td.actions-column {
+    max-width: 300px !important;
+    min-width: 100px !important;
+    width: 200px !important;
+    text-align: center;
+  }
+}
+.yardi-list-td-middle .table-advanced table td { vertical-align: middle; }
+
+// Modals opened from inside a pageslide (ngb sets inline z-index, hence !important)
+ngb-modal-window.confirm-above-slide      { z-index: $cm-z-confirm-window !important; }
+ngb-modal-backdrop.confirm-above-slide-bd { z-index: $cm-z-confirm-backdrop !important; }
+
+// Auto-fit grid helper (affletters-info, affrdbalancesheet-detail)
+.cm-auto-grid {
+  --auto-grid-min-size: #{$cm-layout-auto-grid-min};
+  grid-template-columns: repeat(auto-fit, minmax(var(--auto-grid-min-size), 1fr));
+}
+
+// Spinner keyframes defined globally in styles.scss
+@keyframes fa-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.fa-spin {
+  display: inline-block;
+  animation: fa-spin $cm-anim-fa-spin;
+}
+
+// Print
+@include cm-print {
+  .app-footer { display: none !important; }
+}
+
+
+// -----------------------------------------------------------------------------
+// 9. COMPONENT THEME CLASSES (namespaced `cm-*`; values are those used by the equivalent CM styles)
+// -----------------------------------------------------------------------------
+
+// Tile (icon-tile / kpi tiles)
+.cm-tile {
+  .card-title {
+    color: $cm-text-87;
+    font-size: $cm-fs-card-title-tile;
+    font-weight: $cm-fw-bold;
+    line-height: $cm-lh-tile-title;
+  }
+  &.selected {
+    border-color: $yardi-elevate-blue;
+    box-shadow: $cm-shadow-selected !important;
+  }
+  .is-selectable-click-target { @include cm-click-target(5); }
+}
+
+// Cert header chips (aff-cert-header / pha-cert-header / other-ha-header)
+.cm-cert-header {
+  .tenant-name      { font-weight: $cm-fw-bold; font-size: $cm-fs-170pct; }
+  .other-text       { font-weight: $cm-fw-bold; font-size: $cm-fs-140pct; }
+  .bullet-point     { font-size: $cm-fs-bullet; }
+  .tenant           { color: $cm-green-tenant; }
+  .alert-icon       { color: red; }
+  .outstanding-charges { border-radius: $cm-radius-pill-22; }
+  .current-tenant-text {
+    font-size: $cm-fs-95pct;
+    opacity: 0.8;
+    font-weight: bold;
+    .on-notice, .eviction { color: red; }
+  }
+}
+
+// Access / login screens (src: access-login.scss)
+body.appaccess { background-color: $cm-bg-access-page; min-width: 320px; }
+#login-container .form-control,
+.access-form input.form-control { height: $cm-layout-login-input-height; }
+.card.login-card { box-shadow: $cm-shadow-card-075; }
+.login-card .card-body { padding: 2rem; }
+.btn-login { width: 100%; }
+.badge-role { cursor: pointer; }
+.copyright { color: $cm-text-copyright; }
+
+// Page loading placeholder (src: preload.css)
+#page-loading {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  z-index: $cm-z-page-loading;
+
+  .indicator {
+    width: 200px;
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    border-radius: 3px;
+  }
+  img { max-width: 100%; }
+}
+
+// Dark theme scope (variables only; element overrides live in dark-mode.scss)
+[data-bs-theme=dark],
+.dark-theme {
+  @include cm-dark-theme-vars;
+}
