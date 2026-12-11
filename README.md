@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # RD Income Limit Package Generator (Web)
 
 **Angular 19** + **FastAPI** backend over the unchanged Python logic in `../RD_Income_Limit_Tool/`.
@@ -26,3 +27,6 @@ cd backend
 .venv\Scripts\activate
 python -m pytest ..\tests -q
 ```
+=======
+# RdIncomeLimitTool
+>>>>>>> 52b4678501e0064d6a686a4df077db5edb22bba1
