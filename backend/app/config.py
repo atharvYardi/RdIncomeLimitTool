@@ -5,6 +5,15 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+_ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+if _ENV_FILE.is_file():
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(_ENV_FILE)
+    except ImportError:
+        pass
+
 
 def _int(name: str, default: int, minimum: int = 1) -> int:
     try:

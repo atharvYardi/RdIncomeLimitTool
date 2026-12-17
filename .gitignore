@@ -1,4 +1,7 @@
 backend/.venv/
+backend/web.config
+backend/logs/
+backend/appdata/
 backend/__pycache__/
 backend/app/**/__pycache__/
 frontend/node_modules/

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <system.webServer>
+    <handlers>
+      <add name="httpPlatformHandler" path="*" verb="*" modules="httpPlatformHandler" resourceType="Unspecified" requireAccess="Script" />
+    </handlers>
+    <httpPlatform processPath="%SystemRoot%\System32\cmd.exe"
+                  arguments="/c &quot;__APP_ROOT__\iis\iis-start.cmd&quot;"
+                  startupTimeLimit="120" startupRetryCount="3" processesPerApplication="1"
+                  stdoutLogEnabled="true" stdoutLogFile="__APP_ROOT__\iis\logs\stdout" rapidFailsPerMinute="5">
+      <environmentVariables>
+        <environmentVariable name="PYTHONUNBUFFERED" value="1" />
+      </environmentVariables>
+    </httpPlatform>
+    <security>
+      <requestFiltering>
+        <requestLimits maxAllowedContentLength="262144000" />
+      </requestFiltering>
+    </security>
+  </system.webServer>
+</configuration>

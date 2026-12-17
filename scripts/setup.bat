@@ -22,8 +22,8 @@ if errorlevel 1 (
 call "%~dp0ensure-node.bat"
 if errorlevel 1 exit /b 1
 
-if not exist "..\RD_Income_Limit_Tool\run_tool.py" (
-  echo ERROR: RD desktop tool not found at ..\RD_Income_Limit_Tool
+if not exist "backend\tool_logic\rd_income_tool\__init__.py" (
+  echo ERROR: Bundled tool logic not found at backend\tool_logic
   exit /b 1
 )
 
@@ -34,7 +34,6 @@ if not exist "backend\.venv" (
 call backend\.venv\Scripts\activate.bat
 python -m pip install --upgrade pip
 pip install -r backend\requirements.txt
-pip install -r ..\RD_Income_Limit_Tool\requirements.txt
 
 cd frontend
 call npm install
